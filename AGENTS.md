@@ -25,3 +25,7 @@ Use two spaces in Bash and JSON, four in Python and browser JavaScript, and tabs
 Use imperative commit subjects, such as `Include upstream notices for BlueMap compatibility models`. In pull requests, describe the affected services, list validation performed, link relevant issues, and include screenshots for visible rendering fixes.
 
 Make changes on a topic branch in a separate checkout or worktree so the production `main` checkout stays clean. Open a GitHub pull request, wait for `Syntax and Quadlet`, and merge it. After merging, wait for GitHub Actions `Request server deployment`. Verify the applied commit SHA in the server journal or the public `/deployment.json` after the host checks Minecraft and BlueMap. See [README.md](README.md) for setup and recovery.
+
+### Branch Cleanup
+
+After confirming the PR was merged and its changes were deployed, verify that the topic branch still points to the PR's merged head SHA. Delete the GitHub branch with `git push origin --delete <branch>`. Switch off the local branch or remove its clean worktree, then delete the branch with `git branch -d <branch>`. If a squash merge requires `git branch -D <branch>`, first verify that the local tip matches the merged PR head and the checkout has no uncommitted work.
