@@ -28,9 +28,9 @@ Forge 側の描画停止状態は `data/bluemap/pluginState.json` に保存さ�
 
 ### 既存サーバーの更新
 
-変更は本番とは別のチェックアウトでブランチを作り、GitHub で PR を開く。`Syntax and Quadlet` が成功したら `main` にマージし、GitHub Actions の `Deploy server` が成功するまで確認する。本番の `main` はクリーンな状態にしておく。
+変更は本番とは別のチェックアウトでブランチを作り、GitHub で PR を開く。`Syntax and Quadlet` が成功したら `main` にマージし、GitHub Actions の `Request server deployment` が成功したことを確認する。本番の `main` はクリーンな状態にしておく。
 
-本番ホストに自動更新を導入するときは、`~/codex/minecraft` で次を実行する。ホストから GitHub への HTTPS 接続と、`git`、`curl`、`jq`、`flock` が必要。
+初回導入時や systemd ユニットを更新したときは、`~/codex/minecraft` で次を実行する。ホストから GitHub への HTTPS 接続と、`git`、`curl`、`jq`、`flock` が必要。
 
 ```sh
 install -Dm644 -t ~/.config/systemd/user systemd/minecraft-deploy.{service,timer}
@@ -38,9 +38,11 @@ systemctl --user daemon-reload
 systemctl --user enable --now minecraft-deploy.timer
 ```
 
-タイマーは3分ごとに GitHub Actions を確認し、`Deploy server` が実行中の `main` のコミットを適用する。更新と稼働確認が完了すると、公開の `/deployment.json` にコミット SHA を記録する。Actions は同じ SHA と BlueMap API の応答を最長40分待つ。Minecraft の再起動が必要な場合は接続中のプレイヤーが退出するまで適用を待つ。
+タイマーは3分ごとに GitHub Actions を確認し、現在の `main` の SHA に対してワークフローが成功していれば適用する。`Request server deployment` の成功はホストへの更新依頼を示す。適用後、ホストが Minecraft と BlueMap の稼働を確認し、コミット SHA をジャーナルと公開の `/deployment.json` に記録する。
 
-更新が保留または失敗した場合は `journalctl --user -u minecraft-deploy.service` を確認する。原因を解消したら、対象のマージ後の Actions 実行で `Deploy server` を再実行する。Podman ネットワーク定義を変更するときは、接続中のコンテナを確認してネットワークを移行する。手動で TFG のサーバーパックを復旧する場合は、Minecraft と BlueMap CLI を停止してからワールド、設定、Quadlet をバックアップする。新しいパックを適用するときは `data/.generic_pack.sum` をバックアップ先に移し、準備した Quadlet で Minecraft を起動する。`Done` を確認して BlueMap CLI を起動する。
+Minecraft の再起動が必要な場合は接続中のプレイヤーが退出するまで待つ。保留中に `main` が進んだ場合は、新しい SHA のワークフローの成功を待ってから適用する。更新が保留または失敗した場合は `journalctl --user -u minecraft-deploy.service` を確認する。原因を解消すると、次回のタイマー実行で適用を再試行する。
+
+Podman ネットワーク定義を変更するときは、接続中のコンテナを確認してネットワークを移行する。手動で TFG のサーバーパックを復旧する場合は、Minecraft と BlueMap CLI を停止してからワールド、設定、Quadlet をバックアップする。新しいパックを適用するときは `data/.generic_pack.sum` をバックアップ先に移し、準備した Quadlet で Minecraft を起動する。`Done` を確認して BlueMap CLI を起動する。
 
 Minecraft の Java 21 イメージには、CVE-2026-114938 の暫定対策として `-XX:-UseBASE64Intrinsics` を指定する。 [Eclipse Adoptium の案内](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/)
 
