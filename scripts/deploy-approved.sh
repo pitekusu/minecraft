@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+cd -- "$(git rev-parse --show-toplevel)"
 
 repository=pitekusu/minecraft
 workflow_api="https://api.github.com/repos/$repository/actions"
@@ -33,10 +33,10 @@ github_get() {
     --header 'Accept: application/vnd.github+json' "$1"
 }
 
-runs=$(github_get "$workflow_api/workflows/validate.yml/runs?branch=main&event=push&status=in_progress&head_sha=$target_sha&per_page=10")
+runs=$(github_get "$workflow_api/workflows/validate.yml/runs?branch=main&event=push&status=success&head_sha=$target_sha&per_page=10")
 attempt=$(jq -r --arg sha "$target_sha" --arg repository "$repository" '
   first(.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main"
-    and .event == "push" and .status == "in_progress"
+    and .event == "push" and .status == "completed" and .conclusion == "success"
     and .repository.full_name == $repository and .head_repository.full_name == $repository)
     | [.id, .run_attempt] | @tsv) // empty' <<< "$runs")
 [[ -n $attempt ]] || exit 0
@@ -46,7 +46,7 @@ read -r run_id run_attempt <<< "$attempt"
 jobs=$(github_get "$workflow_api/runs/$run_id/jobs?filter=latest&per_page=20")
 if ! jq -e --argjson attempt "$run_attempt" '
   any(.jobs[]; .name == "Syntax and Quadlet" and .conclusion == "success") and
-  any(.jobs[]; .name == "Deploy server" and .run_attempt == $attempt and .status == "in_progress")' \
+  any(.jobs[]; .name == "Request server deployment" and .run_attempt == $attempt and .conclusion == "success")' \
   <<< "$jobs" >/dev/null; then
   exit 0
 fi

@@ -53,35 +53,14 @@ jobs:
           done
 
   deploy:
-    name: Deploy server
+    name: Request server deployment
     needs: validate
     if: github.repository == 'pitekusu/minecraft' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions: {}
-    concurrency:
-      group: production-server
-      cancel-in-progress: true
-    timeout-minutes: 45
     steps:
-      - name: Verify deployment on the public server
-        env:
-          BLUEMAP_URL: https://bluemap.pitekusu.dev
+      - name: Approve the validated revision for the production host
         run: |
-          set -euo pipefail
-          deadline=$((SECONDS + 40 * 60))
-          printf 'Waiting for the server to deploy %s\n' "$GITHUB_SHA"
-          while (( SECONDS < deadline )); do
-            receipt_url="$BLUEMAP_URL/deployment.json?run=$GITHUB_RUN_ID&attempt=$GITHUB_RUN_ATTEMPT&check=$SECONDS"
-            if curl -fsS --max-time 10 "$receipt_url" 2>/dev/null | \
-                jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' >/dev/null 2>&1 &&
-                curl -fsS --max-time 10 "$BLUEMAP_URL/settings.json" 2>/dev/null | \
-                  jq -e '(.version | type == "string") and (.maps | index("overworld") != null)' >/dev/null 2>&1 &&
-                curl -fsS --max-time 10 "$BLUEMAP_URL/maps/overworld/live/players.json" 2>/dev/null | \
-                  jq -e '.players | type == "array"' >/dev/null 2>&1; then
-              printf 'Server deployed %s and BlueMap is responding\n' "$GITHUB_SHA"
-              exit 0
-            fi
-            sleep 15
-          done
-          printf 'Timed out waiting for %s and healthy BlueMap endpoints\n' "$GITHUB_SHA" >&2
-          exit 1
+          printf 'Approved %s for deployment by the production host\n' "$GITHUB_SHA"
+          printf 'Approved `%s` for deployment. The production host checks for this request and records the applied SHA in `/deployment.json` after verifying Minecraft and BlueMap.\n' \
+            "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
