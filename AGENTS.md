@@ -9,7 +9,7 @@
 ## Setup and Validation
 
 - Run `./scripts/prepare.sh` to verify pinned downloads and build the local overlays. It requires Python 3.10+ and libpng 1.6. Inspect generated packs with `unzip -t downloads/BlueMap-GTCEu-Mojang-v1.zip`.
-- Run `bash -n scripts/prepare.sh`, `node --check config/bluemap-cli/web/player-polling-5.29.js`, and `git diff --check` for syntax and whitespace checks. On the deployment host, use `QUADLET_UNIT_DIRS="$PWD/quadlet" /usr/lib/systemd/user-generators/podman-user-generator --user --dryrun` to validate Quadlet generation.
+- Run `bash -n scripts/prepare.sh`, `node --check config/bluemap-cli/web/player-polling-5.30.js`, and `git diff --check` for syntax and whitespace checks. On the deployment host, use `QUADLET_UNIT_DIRS="$PWD/quadlet" /usr/lib/systemd/user-generators/podman-user-generator --user --dryrun` to validate Quadlet generation.
 - Follow the README to install the units and start the services with `systemctl --user`. For a test instance, use a separate systemd user and adjust bind mounts and loopback ports before starting the units.
 
 ## Testing
@@ -23,3 +23,5 @@ Use two spaces in Bash and JSON, four in Python and browser JavaScript, and tabs
 ## Commits and Pull Requests
 
 Use imperative commit subjects, such as `Include upstream notices for BlueMap compatibility models`. In pull requests, describe the affected services, list validation performed, link relevant issues, and include screenshots for visible rendering fixes.
+
+Make changes on a topic branch in a separate checkout or worktree so the production `main` checkout stays clean. Open a GitHub pull request, wait for `Syntax and Quadlet`, and merge it. After merging, wait for GitHub Actions `Deploy server` to confirm the production host served the merged commit. The user timer applies approved commits and records their deployment result. See [README.md](README.md) for setup and recovery.

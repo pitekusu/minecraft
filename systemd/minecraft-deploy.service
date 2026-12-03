@@ -1,0 +1,8 @@
+[Unit]
+Description=Apply the Minecraft deployment approved by GitHub Actions
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/codex/minecraft
+ExecStart=/usr/bin/bash scripts/deploy-approved.sh
+TimeoutStartSec=40min

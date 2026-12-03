@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub Actions for an approved Minecraft deployment
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=3min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
