@@ -9,7 +9,7 @@
 ## Setup and Validation
 
 - Run `./scripts/prepare.sh` to verify pinned downloads and build the local overlays. It requires Python 3.10+ and libpng 1.6. Inspect generated packs with `unzip -t downloads/BlueMap-GTCEu-Mojang-v1.zip`.
-- Run `bash -n scripts/prepare.sh`, `node --check config/bluemap-cli/web/player-polling-5.30.js`, and `git diff --check` for syntax and whitespace checks. On the deployment host, use `QUADLET_UNIT_DIRS="$PWD/quadlet" /usr/lib/systemd/user-generators/podman-user-generator --user --dryrun` to validate Quadlet generation.
+- Run `bash -n scripts/prepare.sh`, `node --check config/bluemap-cli/web/player-polling-5.31.js`, and `git diff --check` for syntax and whitespace checks. On the deployment host, use `QUADLET_UNIT_DIRS="$PWD/quadlet" /usr/lib/systemd/user-generators/podman-user-generator --user --dryrun` to validate Quadlet generation.
 - Follow the README to install the units and start the services with `systemctl --user`. For a test instance, use a separate systemd user and adjust bind mounts and loopback ports before starting the units.
 
 ## Testing

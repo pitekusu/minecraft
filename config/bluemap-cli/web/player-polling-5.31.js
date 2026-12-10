@@ -2,8 +2,8 @@
     "use strict";
 
     const app = window.bluemap;
-    if (app?.settings?.version !== "5.30" || typeof app.initPlayerMarkerManager !== "function") {
-        console.warn("BlueMap player polling requires the 5.30 web app.");
+    if (app?.settings?.version !== "5.31" || typeof app.initPlayerMarkerManager !== "function") {
+        console.warn("BlueMap player polling requires the 5.31 web app.");
         return;
     }
 

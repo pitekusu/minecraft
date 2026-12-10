@@ -24,7 +24,7 @@ jobs:
           bash -n scripts/prepare.sh
           bash -n scripts/deploy-server.sh
           bash -n scripts/deploy-approved.sh
-          node --check config/bluemap-cli/web/player-polling-5.30.js
+          node --check config/bluemap-cli/web/player-polling-5.31.js
 
       - name: Check diff whitespace
         env:

@@ -1,6 +1,6 @@
 # TerraFirmaGreg Modern サーバー
 
-Minecraft 1.20.1、Forge 47.4.13、TFG Modern 0.13.19 を Java 21 で動かす。Java ヒープは初期 8 GiB、最大 16 GiB。BlueMap 5.30 CLI は Java 25 の別コンテナで地図を描画・配信し、Forge 版 5.12 はプレイヤーの現在地と顔画像を配信する。Caddy が両方の HTTP 応答を取りまとめる。Minecraft と Caddy はホストのループバックで待ち受け、外部からは playit.gg を経由する。
+Minecraft 1.20.1、Forge 47.4.13、TFG Modern 0.13.19 を Java 21 で動かす。Java ヒープは初期 8 GiB、最大 16 GiB。BlueMap 5.31 CLI は Java 25 の別コンテナで地図を描画・配信し、Forge 版 5.12 はプレイヤーの現在地と顔画像を配信する。Caddy が両方の HTTP 応答を取りまとめる。Minecraft と Caddy はホストのループバックで待ち受け、外部からは playit.gg を経由する。
 
 ## 導入
 
@@ -83,8 +83,8 @@ BlueMap はゲートウェイの外部ドメインに `bluemap.pitekusu.dev` を
 
 - `config/bluemap/` のマップ定義は Forge 版と CLI 版で共有する。CLI はワールド、MOD、Minecraft コンテナが同期した補正パックを読み取り専用で開く。描画は2スレッド、高精細3D、gzip 圧縮。出力は `data/bluemap-cli/web/maps/` に保存し、Minecraft がディスクに保存した変更を監視する。共通設定や補正パックを変更したら `systemctl --user restart minecraft.service bluemap.service` で反映する。 [BlueMap CLI](https://bluemap.bluecolored.de/wiki/getting-started/Installation.html#using-bluemap-on-the-cli--standalone)
 - テクスチャやモデルを変更したら、CLI の `--force-render` で既存タイルも再描画する。 [リソースパックの更新](https://bluemap.bluecolored.de/wiki/customization/ResourcePacks.html)
-- CLI を 5.29 から 5.30 に更新する際は、`bluemap.service` を停止し、`data/bluemap-cli/web/index.html` を退避する。新しい `bluemap.container` をインストールし、`systemctl --user daemon-reload` と `systemctl --user start bluemap.service` を実行すると、5.30 の Web アプリが生成される。 [BlueMap 5.30 の更新手順](https://github.com/BlueMap-Minecraft/BlueMap/releases/tag/v5.30)
-- Caddy は `live/players.json` とプレイヤーの顔画像を Forge 版に中継する。観戦・透明化中および別ディメンションのプレイヤーを隠す。CLI は地形タイルの更新を SSE で通知し、5.30 用の `player-polling-5.30.js` が、SSE 接続中も現在地を約1秒間隔で取得する。BlueMap を更新するときは、追加スクリプトと地形の自動反映を確認する。
+- CLI を 5.30 から 5.31 に更新する際は、`bluemap.service` を停止し、`data/bluemap-cli/web/index.html` を退避する。新しい `bluemap.container` をインストールし、`systemctl --user daemon-reload` と `systemctl --user start bluemap.service` を実行すると、5.31 の Web アプリが生成される。 [BlueMap 5.31 の更新手順](https://github.com/BlueMap-Minecraft/BlueMap/releases/tag/v5.31)
+- Caddy は `live/players.json` とプレイヤーの顔画像を Forge 版に中継する。観戦・透明化中および別ディメンションのプレイヤーを隠す。CLI は地形タイルの更新を SSE で通知し、5.31 用の `player-polling-5.31.js` が、SSE 接続中も現在地を約1秒間隔で取得する。BlueMap を更新するときは、追加スクリプトと地形の自動反映を確認する。
 - `Overworld` は地表、`地下 (Y ≤ 60)` はオーバーワールドの洞窟、`深界 (The Beneath)` は岩盤天井を除いた深界を表示する。地下と深界は Free Flight で高度を下げて探索できる。高さの上限は各マップの `render-mask` で設定する。地上と深界は中心 X=-3760、Z=-3344 の半径416ブロックの正方形を事前生成した。BlueMap 専用パックは、TFG 0.13.18 同梱の深界ディメンションタイプとバイオーム定義も読み込む。 [深界への移動](https://wiki.terrafirmagreg.team/modern/field-guide/en_us/beneath/beneath.html)
 - BlueMap は3Dタイルとテクスチャを最大24時間キャッシュする。描画補正を反映した後、既に開いている地図ではメニューの「地形情報を更新」でタイルを取り直す。
 - `TFG_Map_Compatibility` は BlueMap 用の描画補正。TFG の地形・植生、GregTech の鉱石・鉱石目印、TFC の垂直ハーフブロックを補う。作物と噴煙源の素材は TerraFirmaGreg Modern 0.13.18（LGPL-3.0）の `kubejs/assets/tfg` 由来。ヒトデとサルノコシカケのモデルは同梱の TerraFirmaGreg Core 0.9.34（LGPL-3.0）から、外から見えない未定義テクスチャ面を除いた。鉱石の PNG は TFG と GregTech 7.5.3 の元テクスチャに素材色を適用して合成した。 [TFG 0.13.18](https://github.com/TerraFirmaGreg-Team/Modpack-Modern/tree/0.13.18) · [GregTech 7.5.3](https://github.com/GregTechCEu/GregTech-Modern/tree/v7.5.3)
